@@ -3,22 +3,50 @@ name = "session-dl"
 version = "0.1.0"
 description = "CLI tool to download course content for personal/offline study"
 readme = "README.md"
-authors = ["x<@outlook.com>"]
-repository = "https://github.com/yourusername/session-dl"
+authors = ["Session-DL Contributors <naveensanjula975@gmail.com>"]
+repository = "https://github.com/naveensanjula975/session-dl"
+homepage = "https://github.com/naveensanjula975/session-dl"
+documentation = "https://github.com/naveensanjula975/session-dl/blob/main/README.md"
+keywords = ["downloader", "cli", "education", "course", "video"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+]
 packages = [
     { include = "kodekloud_downloader", from = "src" },
 ]
 
 [tool.poetry.dependencies]
 python = "^3.8"
-requests = "^2.28.2"
-beautifulsoup4 = "^4.12.2"
-prettytable = "^3.7.0"
-markdownify = "^0.11.6"
-validators = "^0.20.0"
-click = "^8.1.3"
-yt-dlp = "^2023.3.4"
+click = "^8.1.7"
 pydantic = "^2.9.1"
+requests = "^2.32.3"
+yt-dlp = "^2024.11.18"
+rich = "^13.7.1"
+colorama = "^0.4.6"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.3"
+pytest-cov = "^5.0.0"
+pytest-mock = "^3.14.0"
+black = "^24.10.0"
+flake8 = "^7.1.1"
+mypy = "^1.11.2"
+pre-commit = "^3.8.0"
 
 [tool.poetry.dev-dependencies]
 flake8 = { version = "^6.0.0", python = ">=3.8.1,<4.0" }
@@ -35,7 +63,7 @@ types-requests = "^2.28.11.15"
 
 [tool.poetry.scripts]
 # Expose `session-dl` CLI while keeping the existing package module name
-session-dl = "kodekloud_downloader.cli:kodekloud"
+session-dl = "kodekloud_downloader.cli:session_dl"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

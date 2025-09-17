@@ -17,7 +17,8 @@ from kodekloud_downloader.models.helper import collect_all_courses
 
 @click.group()
 @click.option("-v", "--verbose", count=True, help="Increase log level verbosity")
-def kodekloud(verbose):
+def session_dl(verbose):
+    """Session-DL: CLI tool to download course content for personal/offline study."""
     logging.basicConfig(
         format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO
     )
@@ -27,7 +28,7 @@ def kodekloud(verbose):
         logging.getLogger().setLevel(logging.DEBUG)
 
 
-@kodekloud.command()
+@session_dl.command()
 @click.argument("course_url", required=False)
 @click.option(
     "--quality",
@@ -55,39 +56,60 @@ def kodekloud(verbose):
     type=int,
     help="If same video is downloaded this many times, then download stops",
 )
-def dl(
+def download(
     course_url,
     quality: str,
     output_dir: Union[Path, str],
     cookie,
     max_duplicate_count: int,
 ):
-    if course_url is None:
-        courses = collect_all_courses()
-        selected_courses = select_courses(courses)
-        for selected_course in selected_courses:
+    """Download courses. If no URL provided, shows interactive course selection."""
+    # Validate cookie file exists
+    if not Path(cookie).exists():
+        logging.error(f"Cookie file not found: {cookie}")
+        raise SystemExit(1)
+    
+    try:
+        if course_url is None:
+            courses = collect_all_courses()
+            if not courses:
+                logging.error("No courses found. Please check your connection and cookie.")
+                raise SystemExit(1)
+            
+            selected_courses = select_courses(courses)
+            if not selected_courses:
+                logging.info("No courses selected. Exiting.")
+                return
+            
+            for selected_course in selected_courses:
+                download_course(
+                    course=selected_course,
+                    cookie=cookie,
+                    quality=quality,
+                    output_dir=output_dir,
+                    max_duplicate_count=max_duplicate_count,
+                )
+        elif validators.url(course_url):
+            course_detail = parse_course_from_url(course_url)
             download_course(
-                course=selected_course,
+                course=course_detail,
                 cookie=cookie,
                 quality=quality,
                 output_dir=output_dir,
                 max_duplicate_count=max_duplicate_count,
             )
-    elif validators.url(course_url):
-        course_detail = parse_course_from_url(course_url)
-        download_course(
-            course=course_detail,
-            cookie=cookie,
-            quality=quality,
-            output_dir=output_dir,
-            max_duplicate_count=max_duplicate_count,
-        )
-    else:
-        logging.error("Please enter a valid URL")
-        SystemExit(1)
+        else:
+            logging.error("Please enter a valid URL")
+            raise SystemExit(1)
+    except KeyboardInterrupt:
+        logging.info("Download cancelled by user")
+        raise SystemExit(0)
+    except Exception as e:
+        logging.error(f"Download failed: {e}")
+        raise SystemExit(1)
 
 
-@kodekloud.command()
+@session_dl.command()
 @click.option(
     "--output-dir",
     "-o",
@@ -101,10 +123,15 @@ def dl(
     default=False,
     help="Write in seperate markdown files.",
 )
-def dl_quiz(output_dir: Union[Path, str], sep: bool):
-    Path(output_dir).mkdir(parents=True, exist_ok=True)
-    download_quiz(output_dir, sep)
+def quiz(output_dir: Union[Path, str], sep: bool):
+    """Download quizzes as markdown files."""
+    try:
+        Path(output_dir).mkdir(parents=True, exist_ok=True)
+        download_quiz(output_dir, sep)
+    except Exception as e:
+        logging.error(f"Quiz download failed: {e}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
-    kodekloud()
+    session_dl()

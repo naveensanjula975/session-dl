@@ -2,18 +2,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, HttpUrl
 
-
-class Category(BaseModel):
-    id: str
-    name: str
-
-
-class Tutor(BaseModel):
-    id: str
-    name: str
-    bio: str
-    description: str
-    avatar_url: HttpUrl
+from kodekloud_downloader.models import Category, Tutor
 
 
 class Course(BaseModel):
